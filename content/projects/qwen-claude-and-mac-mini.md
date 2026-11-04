@@ -5,7 +5,7 @@ Slug: qwen-claude-and-mac-mini
 Image: localorca-build.gif
 Tags: projects, ai, local-llm
 
-If you have a MacMini, a $20 Claude subscription and you want to build insanely complex apps without spending MILLIONS of tokens AND also you like small animated orcas AND sometimes you **LOVE EDITING FILES NEXT TO THE A.I", 
+If you have a MacMini, a $20 Claude subscription and you want to build insanely complex apps without spending MILLIONS of tokens AND also you like small animated orcas AND sometimes you **LOVE EDITING FILES NEXT TO THE A.I**, 
 
 then you are going to love this.
 
