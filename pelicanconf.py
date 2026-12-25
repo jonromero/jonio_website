@@ -64,6 +64,12 @@ EXTRA_PATH_METADATA = {
     'raw/tinyrick/kids/index.html': {
         'path': 'tinyrick/kids/index.html'
     },
+    'raw/tinyrick/harnesses/index.html': {
+        'path': 'tinyrick/harnesses/index.html'
+    },
+    'raw/tinyrick/omarchy/index.html': {
+        'path': 'tinyrick/omarchy/index.html'
+    },
     'raw/tinyrick/index.html': {
         'path': 'tinyrick/index.html'
     },
