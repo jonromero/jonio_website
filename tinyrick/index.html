@@ -38,8 +38,8 @@
         <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.02] tracking-tight mb-4 md:mb-5">
           Tiny <span class="text-emerald-600">Rick.</span>
         </h1>
-        <p class="text-base md:text-xl text-neutral-600 leading-relaxed mb-8 md:mb-10 mx-auto md:mx-0">
-          Tiny Rick is the simplest way to let A.I. handle the busywork: <a href="#step-1" class="font-bold text-emerald-700 underline decoration-emerald-300 hover:text-emerald-600">tell it what you want</a>, it <a href="#step-2" class="font-bold text-emerald-700 underline decoration-emerald-300 hover:text-emerald-600">builds just that piece</a>, and <a href="#step-3" class="font-bold text-emerald-700 underline decoration-emerald-300 hover:text-emerald-600">nothing else gets added</a>.
+        <p class="text-base md:text-xl text-neutral-600 dark:text-neutral-400 leading-relaxed mb-8 md:mb-10 mx-auto md:mx-0">
+          Tiny Rick is the simplest way to let A.I. handle the busywork: <a href="#step-1" class="font-bold text-emerald-700 dark:text-emerald-400 underline decoration-emerald-300 hover:text-emerald-600">tell it what you want</a>, it <a href="#step-2" class="font-bold text-emerald-700 dark:text-emerald-400 underline decoration-emerald-300 hover:text-emerald-600">builds just that piece</a>, and <a href="#step-3" class="font-bold text-emerald-700 dark:text-emerald-400 underline decoration-emerald-300 hover:text-emerald-600">nothing else gets added</a>.
         </p>
         <div class="flex justify-center md:justify-start">
           <a href="#hardware" class="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-bold text-base px-7 py-4 transition-colors">
@@ -66,6 +66,28 @@
     </div>
 
   </div>
+
+  <!-- Why -->
+  <section id="why" class="border-t border-neutral-200 dark:border-neutral-800 px-8 py-14 md:px-16 md:py-20">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-4 max-w-3xl">Jon built this to stop using a phone.</h2>
+      <p class="text-base md:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-2xl">That&rsquo;s the whole reason. You pick up your phone to set one reminder, and twenty minutes later you&rsquo;re still on it. Tiny Rick has a button. You talk, it does the thing, and you get on with your day.</p>
+      <div class="grid gap-10 md:grid-cols-3 mt-12 md:mt-16">
+        <div>
+          <h3 class="font-bold text-lg mb-2">Your data stays private</h3>
+          <p class="text-neutral-600 dark:text-neutral-400 leading-relaxed">Your chats, memory and files live on your own machine. Claude only gets what it needs to answer you: your question, Rick&rsquo;s memory, and whatever it has to look up.</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-lg mb-2">Or keep all of the thinking at home</h3>
+          <p class="text-neutral-600 dark:text-neutral-400 leading-relaxed">Switch Claude for an open model on your own computer. Any one you like, even one with no guardrails. Your machine, your rules.</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-lg mb-2">Missing something? Ask for it</h3>
+          <p class="text-neutral-600 dark:text-neutral-400 leading-relaxed">Gmail, Google Calendar, Telegram and Discord are already there. For anything else, tell Rick to build the integration, or to install and set up the software you need.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Hardware -->
   <section id="hardware" class="border-t border-neutral-200 dark:border-neutral-800 px-8 py-14 md:px-16 md:py-20">
@@ -103,7 +125,10 @@
         </div>
       </div>
       <p class="text-center text-neutral-600 dark:text-neutral-400 mt-10 md:mt-14">
-        Already have a Rabbit R1 or your own ESP32 build? Tiny Rick talks to those too.
+        Don&rsquo;t want to solder? Use a <a href="https://www.waveshare.com/esp32-s3-touch-lcd-1.85c.htm" class="underline hover:text-emerald-600">Waveshare ESP32 board</a> with the microphone and speaker already on it. It costs a bit more, but there&rsquo;s no soldering at all. Already have a Rabbit R1? Tiny Rick talks to that too.
+      </p>
+      <p class="text-center text-neutral-600 dark:text-neutral-400 leading-relaxed mt-4 max-w-2xl mx-auto">
+        Keychain not around? You can also reach Rick from the web or from Telegram, if you wish.
       </p>
       <p class="text-center mt-4"><a href="/tinyrick/compare" class="font-bold text-emerald-700 dark:text-emerald-400 underline decoration-emerald-300 hover:text-emerald-600">See how it compares with Muse, Claude Duet, dots and Instinct</a></p>
       <p class="text-center mt-2"><a href="/tinyrick/kids" class="font-bold text-emerald-700 dark:text-emerald-400 underline decoration-emerald-300 hover:text-emerald-600">Build the kid version</a></p>
@@ -144,9 +169,7 @@
   </section>
 
   <!-- Footer -->
-  <footer class="px-8 py-10 md:px-16 text-sm text-neutral-400 dark:text-neutral-500">
-    Tiny Rick is a project by <a href="https://jon.io" class="underline hover:text-neutral-600 dark:hover:text-neutral-300">Jon V</a>.
-  </footer>
+  <footer class="border-t border-neutral-200 dark:border-neutral-800 px-8 py-10 md:px-16 text-sm text-neutral-600 dark:text-neutral-400"><nav aria-label="Tiny Rick pages"><p class="font-bold mb-3">How it compares</p><ul class="flex flex-col md:flex-row md:flex-wrap gap-x-8 gap-y-3 mb-8"><li><a href="/tinyrick/compare" class="underline hover:text-emerald-600">Tiny Rick vs Muse, Claude Duet, dots, Instinct</a></li><li><a href="/tinyrick/harnesses" class="underline hover:text-emerald-600">Tiny Rick vs Hermes, OpenClaw and friends</a></li><li><a href="/tinyrick/omarchy" class="underline hover:text-emerald-600">Tiny Rick and Omarchy</a></li><li><a href="/tinyrick/kids" class="underline hover:text-emerald-600">The kid version</a></li></ul></nav><p>Tiny Rick is a project by <a href="https://jon.io" class="underline hover:text-emerald-600">Jon V</a>.</p></footer>
 
 </body>
 </html>

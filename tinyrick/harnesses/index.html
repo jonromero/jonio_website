@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiny Rick vs Hermes, OpenClaw, NanoClaw and nanobot</title>
+<meta name="description" content="How Tiny Rick compares with Hermes Agent, OpenClaw, NanoClaw and nanobot.">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html, body { height: 100%; margin: 0; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: #ffffff;
+    color: #111111;
+  }
+  @media (prefers-color-scheme: dark) {
+    body:not([data-theme="light"]) { background: #0f1110; color: #f4f4f2; }
+  }
+  body[data-theme="dark"] { background: #0f1110; color: #f4f4f2; }
+</style>
+<style>
+  .cmp-bg { background: #ffffff; }
+  @media (prefers-color-scheme: dark) { .cmp-bg { background: #0f1110; } }
+</style>
+</head>
+<body>
+  <main class="max-w-6xl mx-auto px-6 py-12 md:py-20">
+    <a href="/tinyrick" class="text-sm text-neutral-600 dark:text-neutral-400 underline hover:text-emerald-600">Back to Tiny Rick</a>
+    <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mt-8 mb-4 max-w-3xl">Tiny Rick vs the big agent harnesses</h1>
+    <p class="text-base md:text-xl text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-2xl mb-10 md:mb-14">Hermes, OpenClaw and friends are whole platforms. Tiny Rick is a super small layer that is very smart, very custom, and doesn&rsquo;t need an insane amount of context to run.</p>
+<div class="overflow-x-auto" tabindex="0" role="region" aria-label="Comparison table"><table class="w-full min-w-[960px] table-fixed text-left text-sm md:text-base leading-relaxed"><thead><tr><th class="sticky left-0 z-10 cmp-bg w-[116px] md:w-[150px]"><span class="sr-only">Feature</span></th><th scope="col" class="p-4 align-bottom font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">Tiny Rick</th><th scope="col" class="p-4 align-bottom font-bold ">Hermes Agent</th><th scope="col" class="p-4 align-bottom font-bold ">OpenClaw</th><th scope="col" class="p-4 align-bottom font-bold ">NanoClaw</th><th scope="col" class="p-4 align-bottom font-bold ">nanobot</th></tr></thead><tbody>
+<tr class="border-t border-neutral-200 dark:border-neutral-800"><th scope="row" class="sticky left-0 z-10 cmp-bg p-4 pl-0 align-top font-semibold">What it is</th><td class="p-4 align-top bg-emerald-50 dark:bg-emerald-950">A thin layer on top of Claude Code, plus a talking keychain</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">An agent that gets more capable the longer it runs</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">An assistant that meets you in the chat apps you already use</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">A small, self-hosted assistant</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">A lightweight personal agent</td></tr>
+<tr class="border-t border-neutral-200 dark:border-neutral-800"><th scope="row" class="sticky left-0 z-10 cmp-bg p-4 pl-0 align-top font-semibold">What it adds to the context</th><td class="p-4 align-top bg-emerald-50 dark:bg-emerald-950">About 3,000 tokens, on top of what Claude Code sends</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Not published, but it needs a model with at least 64,000 tokens of context</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">About 17,600 tokens in the example in its docs</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Not published</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Not published</td></tr>
+<tr class="border-t border-neutral-200 dark:border-neutral-800"><th scope="row" class="sticky left-0 z-10 cmp-bg p-4 pl-0 align-top font-semibold">What does the thinking</th><td class="p-4 align-top bg-emerald-50 dark:bg-emerald-950">Claude Code, with Claude or a local model</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Many providers, or a local model</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Many providers, or a local model</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Claude by default, others or a local model as options</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Many providers, or a local model</td></tr>
+<tr class="border-t border-neutral-200 dark:border-neutral-800"><th scope="row" class="sticky left-0 z-10 cmp-bg p-4 pl-0 align-top font-semibold">Claude plan</th><td class="p-4 align-top bg-emerald-50 dark:bg-emerald-950">Uses your Pro or Max plan</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Max only, and you have to buy extra usage</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Not stated</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Not stated</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Not stated</td></tr>
+<tr class="border-t border-neutral-200 dark:border-neutral-800"><th scope="row" class="sticky left-0 z-10 cmp-bg p-4 pl-0 align-top font-semibold">Its own device</th><td class="p-4 align-top bg-emerald-50 dark:bg-emerald-950">Yes, a keychain you build for around $10</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">None listed</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">None listed</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">None listed</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">None listed</td></tr>
+<tr class="border-t border-neutral-200 dark:border-neutral-800"><th scope="row" class="sticky left-0 z-10 cmp-bg p-4 pl-0 align-top font-semibold">Chat apps</th><td class="p-4 align-top bg-emerald-50 dark:bg-emerald-950">Telegram, Discord, Rabbit R1, web</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">More than 20</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">More than 20</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">WhatsApp, Telegram, Slack and more</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">More than 15</td></tr>
+<tr class="border-t border-neutral-200 dark:border-neutral-800"><th scope="row" class="sticky left-0 z-10 cmp-bg p-4 pl-0 align-top font-semibold">Safety out of the box</th><td class="p-4 align-top bg-emerald-50 dark:bg-emerald-950">Runs commands without asking, so give it its own machine</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Smart approvals are on by default</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Runs on your machine unless you turn on sandboxing</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Each agent gets its own container</td><td class="p-4 align-top text-neutral-600 dark:text-neutral-400">Not stated</td></tr>
+</tbody></table></div>
+    <section class="mt-14 md:mt-20 rounded-2xl bg-emerald-50 dark:bg-emerald-950 p-6 md:p-10">
+      <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight mb-3">Small on purpose</h2>
+      <p class="text-base md:text-lg leading-relaxed max-w-3xl">Every message to an A.I. carries baggage: the instructions, the tools, the memory. The more there is, the more you pay and the slower it gets. Tiny Rick&rsquo;s core is about 2,700 lines of Python and one page of instructions. Claude Code already knows how to do the hard stuff, so Rick only adds what makes it yours: your memory, your skills, your voice.</p>
+    </section>
+    <div class="grid gap-10 md:grid-cols-2 md:gap-16 mt-14 md:mt-20"><div><h2 class="text-xl md:text-2xl font-extrabold tracking-tight mb-3">Pick Tiny Rick if</h2><p class="text-neutral-600 dark:text-neutral-400 leading-relaxed">You want something small enough to read in an evening, custom to you, with a button on your keychain. Need an integration? Tell Rick to build it. Need some software? Tell Rick to install it and set it up.</p></div><div><h2 class="text-xl md:text-2xl font-extrabold tracking-tight mb-3">Pick one of the others if</h2><p class="text-neutral-600 dark:text-neutral-400 leading-relaxed">You want dozens of chat apps ready to go, a big community, or stronger safety out of the box. NanoClaw is the closest in spirit: also small, also built around Claude, and it keeps each agent in its own container.</p></div></div>
+    <p class="text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed mt-14 max-w-3xl">Checked December 25, 2026. These projects move fast, so check their own docs too. Sources: <a class="underline hover:text-emerald-600" href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a>, <a class="underline hover:text-emerald-600" href="https://hermesagent.com/docs/integrations/providers">Hermes providers</a>, <a class="underline hover:text-emerald-600" href="https://hermesagent.com/docs/user-guide/security">Hermes security</a>, <a class="underline hover:text-emerald-600" href="https://github.com/openclaw/openclaw">OpenClaw</a>, <a class="underline hover:text-emerald-600" href="https://docs.openclaw.ai/concepts/context">OpenClaw context</a>, <a class="underline hover:text-emerald-600" href="https://github.com/nanocoai/nanoclaw">NanoClaw</a>, <a class="underline hover:text-emerald-600" href="https://github.com/HKUDS/nanobot">nanobot</a>.</p>
+  </main>
+  <footer class="max-w-6xl mx-auto px-6 pb-12 text-sm text-neutral-600 dark:text-neutral-400"><nav aria-label="Tiny Rick pages"><p class="font-bold mb-3">How it compares</p><ul class="flex flex-col md:flex-row md:flex-wrap gap-x-8 gap-y-3 mb-8"><li><a href="/tinyrick/compare" class="underline hover:text-emerald-600">Tiny Rick vs Muse, Claude Duet, dots, Instinct</a></li><li><a href="/tinyrick/harnesses" class="underline hover:text-emerald-600">Tiny Rick vs Hermes, OpenClaw and friends</a></li><li><a href="/tinyrick/omarchy" class="underline hover:text-emerald-600">Tiny Rick and Omarchy</a></li><li><a href="/tinyrick/kids" class="underline hover:text-emerald-600">The kid version</a></li></ul></nav><p>Tiny Rick is a project by <a href="https://jon.io" class="underline hover:text-emerald-600">Jon V</a>.</p></footer>
+</body>
+</html>
