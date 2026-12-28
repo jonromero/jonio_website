@@ -439,6 +439,10 @@
     <button class="exp-btn" id="btnExportCmd">COPY LOSSLESS FFMPEG</button>
   </div>
 
+  <div class="export-bar" id="savedBar" style="display: none; padding-top: 0;">
+    <button class="exp-btn" id="btnSaveAgain"></button>
+  </div>
+
   <script>
     const player = document.getElementById('player');
     const fileInput = document.getElementById('fileInput');
@@ -971,10 +975,12 @@
               try {
                 check();
                 const at = outA + Math.round((s.timestamp - seg.start) * sr); // where this block lands
-                await silenceTo(Math.min(outB, at - 2 > written ? at : written));
-                const skip = Math.max(0, written - at);
+                // Phones jitter audio timestamps by a few samples: only correct real gaps and overlaps
+                const jitter = written === outA ? 0 : sr * 0.005;
+                if (at > written + jitter) await silenceTo(Math.min(outB, at));
+                const skip = written - at > jitter ? written - at : 0;
                 const n = Math.min(s.numberOfFrames - skip, outB - written);
-                if (n <= 0) continue;
+                if (n <= 0 || skip >= s.numberOfFrames) continue;
                 const data = new Float32Array(n * ch);
                 for (let c = 0; c < ch; c++) {
                   const plane = data.subarray(c * n, (c + 1) * n);
@@ -1004,6 +1010,59 @@
       }
     }
 
+    // Keeps the export running while the user is in another tab or app. Mobile browsers freeze hidden
+    // pages, but not ones that play audio or hold a lock, so loop a tone far too quiet to hear.
+    // It also gives us a media notification to show progress in.
+    function keepAlive(name) {
+      const rate = 8000, n = rate * 10, wav = new DataView(new ArrayBuffer(44 + n * 2));
+      const str = (o, s) => [...s].forEach((c, i) => wav.setUint8(o + i, c.charCodeAt(0)));
+      str(0, 'RIFF'); wav.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt ');
+      wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true);
+      wav.setUint32(24, rate, true); wav.setUint32(28, rate * 2, true); wav.setUint16(32, 2, true); wav.setUint16(34, 16, true);
+      str(36, 'data'); wav.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) wav.setInt16(44 + i * 2, Math.round(24 * Math.sin(2 * Math.PI * 30 * i / rate)), true);
+      const url = URL.createObjectURL(new Blob([wav.buffer], { type: 'audio/wav' }));
+      const tone = new Audio(url);
+      tone.loop = true;
+      tone.play().catch(() => {});
+
+      let releaseLock = () => {};
+      if (navigator.locks) navigator.locks.request('cutflow-export', { mode: 'shared' }, () => new Promise(r => { releaseLock = r; })).catch(() => {});
+
+      const ms = navigator.mediaSession, title = document.title;
+      const actions = ['play', 'pause', 'stop'];
+      if (ms) for (const a of actions) { try { ms.setActionHandler(a, () => {}); } catch (e) {} }
+      let last = -1;
+      return {
+        progress(pct) {
+          if (pct === last) return;
+          last = pct;
+          document.title = `${pct}% ${name}`;
+          if (ms && window.MediaMetadata) ms.metadata = new MediaMetadata({ title: `Exporting ${name}: ${pct}%`, artist: 'CutFlow' });
+        },
+        stop() {
+          tone.pause();
+          tone.removeAttribute('src');
+          tone.load();
+          URL.revokeObjectURL(url);
+          releaseLock();
+          document.title = title;
+          if (ms) { ms.metadata = null; for (const a of actions) { try { ms.setActionHandler(a, null); } catch (e) {} } }
+        }
+      };
+    }
+
+    // The last export stays available, in case the browser drops a download started in the background
+    let lastExport = null;
+    const savedBar = document.getElementById('savedBar');
+    const btnSaveAgain = document.getElementById('btnSaveAgain');
+    btnSaveAgain.addEventListener('click', () => { if (lastExport) saveBlob(lastExport.blob, lastExport.name); });
+    function setLastExport(e) {
+      lastExport = e;
+      savedBar.style.display = e ? 'flex' : 'none';
+      btnSaveAgain.textContent = e ? `SAVE AGAIN: ${e.name}` : '';
+    }
+
     const btnExportWeb = document.getElementById('btnExportWeb');
     let job = null;
     btnExportWeb.addEventListener('click', async () => {
@@ -1021,7 +1080,16 @@
 
       player.pause();
       const label = btnExportWeb.textContent;
-      job = { cancelled: false, onProgress: p => { btnExportWeb.textContent = `${Math.min(99, Math.floor(p * 100))}% (TAP TO CANCEL)`; } };
+      setLastExport(null); // free the previous file's memory
+      const alive = keepAlive(`${base}.mp4`);
+      job = {
+        cancelled: false,
+        onProgress: p => {
+          const pct = Math.min(99, Math.floor(p * 100));
+          btnExportWeb.textContent = `${pct}% (TAP TO CANCEL)`;
+          alive.progress(pct);
+        }
+      };
       exporting = true;
       fileInput.disabled = true;
       btnExportWeb.textContent = 'PREPARING...';
@@ -1029,12 +1097,17 @@
       try { lock = await navigator.wakeLock.request('screen'); } catch (e) {} // keep the phone awake
       try {
         const blob = await exportFast(sourceFile, keeps, currentLook, job);
-        if (blob) saveBlob(blob, `${base}.mp4`);
+        if (blob) {
+          setLastExport({ blob, name: `${base}.mp4` });
+          saveBlob(blob, `${base}.mp4`);
+        }
       } catch (err) {
         if (job.cancelled) { /* user asked for it */ }
         else if (err instanceof Unsupported) {
           console.warn('Frame-accurate export unavailable:', err.message);
           job.realtime = true;
+          alive.stop();
+          alert(`This browser can't do the exact export (missing: ${err.message}). Recording in real time instead: stay on this page. Sound and cuts can be slightly off.`);
           exporting = false; // the live preview must keep drawing: it is what gets recorded
           sizeLookCanvas();
           btnExportWeb.disabled = true;
@@ -1046,6 +1119,7 @@
           alert('Export failed: ' + err.message);
         }
       } finally {
+        if (!job.realtime) alive.stop();
         if (lock) lock.release().catch(() => {});
         exporting = false;
         job = null;
