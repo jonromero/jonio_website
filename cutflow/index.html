@@ -93,6 +93,42 @@
       object-fit: contain;
     }
 
+    #lookCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+      pointer-events: none;
+    }
+
+    .look-bar {
+      display: flex;
+      gap: 6px;
+      padding: 0 16px 8px;
+    }
+
+    .look-btn {
+      flex: 1;
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .look-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #fff;
+      color: #fff;
+    }
+
     .empty-state {
       font-size: 12px;
       color: var(--muted);
@@ -346,6 +382,7 @@
   <!-- Video Player -->
   <div class="viewport">
     <video id="player" playsinline webkit-playsinline></video>
+    <canvas id="lookCanvas"></canvas>
     <div class="empty-state" id="emptyPlaceholder">TAP "OPEN VIDEO" TO BEGIN</div>
   </div>
 
@@ -364,6 +401,14 @@
   <div class="mode-bar">
     <button class="mode-btn active-keep" id="modeKeep">● PRESERVE (KEEP)</button>
     <button class="mode-btn" id="modeCut">✕ CUT (DISCARD)</button>
+  </div>
+
+  <!-- Color Look -->
+  <div class="look-bar" id="lookBar">
+    <button class="look-btn active" data-look="NONE">NO LOOK</button>
+    <button class="look-btn" data-look="CINEMATIC">CINEMATIC</button>
+    <button class="look-btn" data-look="WARM">WARM</button>
+    <button class="look-btn" data-look="NOIR">NOIR</button>
   </div>
 
   <!-- Logged Segments -->
@@ -417,6 +462,98 @@
     let markStart = 0;
     let intervals = [];
 
+    // ---- Color Looks (WebGL: live preview + export use the same shader) ----
+    const LOOKS = {
+      CINEMATIC: { contrast: 1.12, sat: 0.9,  shadow: [-0.03, 0.01, 0.04], high: [0.05, 0.02, -0.04], vignette: 0.35, grain: 0.03,
+                   ff: 'eq=contrast=1.12:saturation=0.9,colorbalance=rs=-0.04:bs=0.06:rh=0.07:bh=-0.05,vignette=PI/6,noise=alls=6:allf=t' },
+      WARM:      { contrast: 1.05, sat: 1.05, shadow: [0.02, 0.0, -0.01],  high: [0.06, 0.03, -0.05], vignette: 0.2,  grain: 0.02,
+                   ff: 'eq=contrast=1.05:saturation=1.05,colorbalance=rs=0.03:bs=-0.02:rh=0.08:bh=-0.07,vignette=PI/8' },
+      NOIR:      { contrast: 1.25, sat: 0.0,  shadow: [0, 0, 0],           high: [0, 0, 0],           vignette: 0.45, grain: 0.05,
+                   ff: 'hue=s=0,eq=contrast=1.25,vignette=PI/5,noise=alls=8:allf=t' }
+    };
+    let currentLook = 'NONE';
+    const lookCanvas = document.getElementById('lookCanvas');
+    let gl = null, glProg = null, glTex = null, glU = {};
+
+    function initGL() {
+      if (gl) return true;
+      gl = lookCanvas.getContext('webgl', { preserveDrawingBuffer: true, alpha: false });
+      if (!gl) return false;
+      const vs = `attribute vec2 p; varying vec2 uv;
+        void main(){ uv = vec2(p.x*0.5+0.5, 0.5-p.y*0.5); gl_Position = vec4(p,0.,1.); }`;
+      const fs = `precision highp float; varying vec2 uv; uniform sampler2D tex;
+        uniform float contrast, sat, vignette, grain, seed; uniform vec3 shadow, high; uniform vec2 res;
+        float hash(vec2 q){ return fract(sin(dot(q, vec2(12.9898,78.233)))*43758.5453); }
+        void main(){
+          vec3 c = texture2D(tex, uv).rgb;
+          c = (c - 0.5) * contrast + 0.5;
+          float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          c = mix(vec3(l), c, sat);
+          c += shadow * (1.0 - smoothstep(0.0, 0.5, l)) + high * smoothstep(0.5, 1.0, l);
+          c *= 1.0 - vignette * smoothstep(0.3, 0.85, distance(uv, vec2(0.5)));
+          c += (hash(uv * res + seed) - 0.5) * grain;
+          gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+        }`;
+      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      glProg = gl.createProgram();
+      gl.attachShader(glProg, sh(gl.VERTEX_SHADER, vs));
+      gl.attachShader(glProg, sh(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(glProg);
+      gl.useProgram(glProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(glProg, 'p');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      glTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, glTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      ['contrast','sat','vignette','grain','seed','shadow','high','res'].forEach(n => glU[n] = gl.getUniformLocation(glProg, n));
+      return true;
+    }
+
+    function sizeLookCanvas() {
+      const vw = player.videoWidth, vh = player.videoHeight;
+      if (!vw || !vh) return;
+      const scale = Math.min(1, 1920 / Math.max(vw, vh)); // cap at 1080p-class for speed
+      lookCanvas.width = Math.round(vw * scale);
+      lookCanvas.height = Math.round(vh * scale);
+    }
+
+    function drawLook(t) {
+      if (currentLook === 'NONE' || !gl || player.readyState < 2 || !lookCanvas.width) return;
+      const L = LOOKS[currentLook];
+      gl.viewport(0, 0, lookCanvas.width, lookCanvas.height);
+      gl.bindTexture(gl.TEXTURE_2D, glTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, player);
+      gl.uniform1f(glU.contrast, L.contrast);
+      gl.uniform1f(glU.sat, L.sat);
+      gl.uniform1f(glU.vignette, L.vignette);
+      gl.uniform1f(glU.grain, L.grain);
+      gl.uniform1f(glU.seed, (t % 1000) * 0.001);
+      gl.uniform3fv(glU.shadow, L.shadow);
+      gl.uniform3fv(glU.high, L.high);
+      gl.uniform2f(glU.res, lookCanvas.width, lookCanvas.height);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    (function loop(t) { drawLook(t || 0); requestAnimationFrame(loop); })();
+
+    document.getElementById('lookBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.look-btn');
+      if (!btn) return;
+      const look = btn.dataset.look;
+      if (look !== 'NONE' && !initGL()) return alert('WebGL not available on this device');
+      currentLook = look;
+      document.querySelectorAll('.look-btn').forEach(b => b.classList.toggle('active', b === btn));
+      lookCanvas.style.display = look === 'NONE' ? 'none' : 'block';
+      sizeLookCanvas();
+      drawLook(performance.now());
+    });
+
     // Format seconds to mm:ss.s
     function formatTime(s) {
       if (isNaN(s)) return "00:00.0";
@@ -438,6 +575,7 @@
 
     player.addEventListener('loadedmetadata', () => {
       durTime.textContent = formatTime(player.duration);
+      sizeLookCanvas();
       render();
     });
 
@@ -593,7 +731,12 @@
       const keeps = computeKeepSegments();
       if (!keeps.length) return alert('No segments to export');
 
-      const stream = player.captureStream ? player.captureStream() : player.mozCaptureStream();
+      let stream = player.captureStream ? player.captureStream() : player.mozCaptureStream();
+      if (currentLook !== 'NONE') {
+        // Graded export: record the WebGL canvas (video) + the player's audio
+        const graded = lookCanvas.captureStream(30);
+        stream = new MediaStream([...graded.getVideoTracks(), ...stream.getAudioTracks()]);
+      }
       const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1') ? 'video/mp4' : 'video/webm';
       
       const recorder = new MediaRecorder(stream, {
@@ -631,7 +774,10 @@
 
       const filters = keeps.map((k, i) => `[0:v]trim=${k.start}:${k.end},setpts=PTS-STARTPTS[v${i}];[0:a]atrim=${k.start}:${k.end},asetpts=PTS-STARTPTS[a${i}]`).join(';');
       const map = keeps.map((_, i) => `[v${i}][a${i}]`).join('');
-      const cmd = `ffmpeg -i input.mp4 -filter_complex "${filters};${map}concat=n=${keeps.length}:v=1:a=1[outv][outa]" -map "[outv]" -map "[outa]" output.mp4`;
+      const grade = currentLook !== 'NONE';
+      const concatOut = grade ? '[cv][outa]' : '[outv][outa]';
+      const gradeChain = grade ? `;[cv]${LOOKS[currentLook].ff}[outv]` : '';
+      const cmd = `ffmpeg -i input.mp4 -filter_complex "${filters};${map}concat=n=${keeps.length}:v=1:a=1${concatOut}${gradeChain}" -map "[outv]" -map "[outa]" output.mp4`;
 
       navigator.clipboard.writeText(cmd);
       alert('Lossless FFmpeg command copied to clipboard!');
