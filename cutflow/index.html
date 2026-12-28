@@ -461,6 +461,8 @@
     let isMarking = false;
     let markStart = 0;
     let intervals = [];
+    let sourceFile = null;
+    let exporting = false;
 
     // ---- Color Looks (WebGL: live preview + export use the same shader) ----
     const LOOKS = {
@@ -524,11 +526,15 @@
     }
 
     function drawLook(t) {
-      if (currentLook === 'NONE' || !gl || player.readyState < 2 || !lookCanvas.width) return;
+      if (exporting || currentLook === 'NONE' || !gl || player.readyState < 2 || !lookCanvas.width) return;
+      renderLook(player, t);
+    }
+
+    function renderLook(source, t) {
       const L = LOOKS[currentLook];
       gl.viewport(0, 0, lookCanvas.width, lookCanvas.height);
       gl.bindTexture(gl.TEXTURE_2D, glTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, player);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
       gl.uniform1f(glU.contrast, L.contrast);
       gl.uniform1f(glU.sat, L.sat);
       gl.uniform1f(glU.vignette, L.vignette);
@@ -544,7 +550,7 @@
 
     document.getElementById('lookBar').addEventListener('click', (e) => {
       const btn = e.target.closest('.look-btn');
-      if (!btn) return;
+      if (!btn || exporting) return;
       const look = btn.dataset.look;
       if (look !== 'NONE' && !initGL()) return alert('WebGL not available on this device');
       currentLook = look;
@@ -566,6 +572,7 @@
     fileInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      sourceFile = file;
       emptyPlaceholder.style.display = 'none';
       player.src = URL.createObjectURL(file);
       player.load();
@@ -631,8 +638,8 @@
         if (now > markStart) {
           intervals.push({
             id: crypto.randomUUID(),
-            start: parseFloat(markStart.toFixed(2)),
-            end: parseFloat(now.toFixed(2)),
+            start: parseFloat(markStart.toFixed(3)),
+            end: parseFloat(now.toFixed(3)),
             type: mode
           });
         }
@@ -653,8 +660,8 @@
     function nudge(id, point, delta) {
       const item = intervals.find(x => x.id === id);
       if (!item) return;
-      if (point === 'start') item.start = Math.max(0, +(item.start + delta).toFixed(2));
-      if (point === 'end') item.end = Math.min(player.duration || 9999, +(item.end + delta).toFixed(2));
+      if (point === 'start') item.start = Math.max(0, +(item.start + delta).toFixed(3));
+      if (point === 'end') item.end = Math.min(player.duration || 9999, +(item.end + delta).toFixed(3));
       if (item.start >= item.end) item.end = item.start + 0.1;
       render();
     }
@@ -732,7 +739,7 @@
       finalDurationText.textContent = `KEEP: ${totalSec.toFixed(1)}s`;
     }
 
-    // High-Bitrate In-Browser Export (16 Mbps Target)
+    // Real-time export: fallback for browsers without WebCodecs.
     // Clean cuts: wait for the real seek, pause the recorder while seeking,
     // and end each segment on the actual playback clock (not a setTimeout guess).
     function seekTo(t) {
@@ -755,49 +762,26 @@
       });
     }
 
-    let exporting = false;
-    document.getElementById('btnExportWeb').addEventListener('click', async () => {
-      if (exporting) return;
-      const keeps = computeKeepSegments();
-      if (!keeps.length) return alert('No segments to export');
-
+    async function exportRealtime(keeps, base) {
+      if (!window.MediaRecorder || !(player.captureStream || player.mozCaptureStream)) {
+        throw new Error('This browser cannot export video. Update it, or use the FFmpeg command.');
+      }
       const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1') ? 'video/mp4' : 'video/webm';
-      const ext = mime.includes('mp4') ? 'mp4' : 'webm';
-
-      // Ask for a file name up front (cancel = abort export)
-      const entered = prompt('File name for export:', 'cutflow_export');
-      if (entered === null) return;
-      const base = (entered.trim().replace(/\.(mp4|webm)$/i, '').replace(/[\\/:*?"<>|]+/g, '_')) || 'cutflow_export';
-      const fileName = `${base}.${ext}`;
-
       let stream = player.captureStream ? player.captureStream() : player.mozCaptureStream();
       if (currentLook !== 'NONE') {
         // Graded export: record the WebGL canvas (video) + the player's audio
         const graded = lookCanvas.captureStream(30);
         stream = new MediaStream([...graded.getVideoTracks(), ...stream.getAudioTracks()]);
       }
-
       const recorder = new MediaRecorder(stream, {
         mimeType: mime,
         videoBitsPerSecond: 16000000, // 16 Mbps high-fidelity
         audioBitsPerSecond: 256000
       });
-
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-      recorder.onstop = () => {
-        const url = URL.createObjectURL(new Blob(chunks, { type: mime }));
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-      };
+      const stopped = new Promise(resolve => { recorder.onstop = resolve; });
 
-      exporting = true;
-      player.pause();
       recorder.start();
       recorder.pause();
       try {
@@ -810,10 +794,261 @@
           recorder.pause();                 // nothing recorded during the next seek
         }
       } finally {
-        recorder.resume();
         recorder.stop();
-        togglePlay.textContent = '\u25B6 PLAY';
+        await stopped;
+      }
+      saveBlob(new Blob(chunks, { type: mime }), `${base}.${mime.includes('mp4') ? 'mp4' : 'webm'}`);
+    }
+
+    function saveBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    // ---- Frame-accurate export (WebCodecs + mediabunny) ----
+    // Decodes only the kept frames, grades them, and re-encodes on the hardware encoder.
+    let mbPromise = null;
+    function loadMediabunny() {
+      mbPromise = mbPromise || import('/cutflow/mediabunny.min.js').catch(e => { mbPromise = null; throw e; });
+      return mbPromise;
+    }
+    class Unsupported extends Error {}
+
+    // Returns the finished MP4, or throws Unsupported before any work if this device can't do it.
+    async function exportFast(file, keeps, look, job) {
+      if (!window.VideoEncoder || !window.VideoDecoder) throw new Unsupported('WebCodecs');
+      let MB;
+      try { MB = await loadMediabunny(); } catch (e) { throw new Unsupported('library'); }
+
+      const input = new MB.Input({ source: new MB.BlobSource(file), formats: MB.ALL_FORMATS });
+      let output = null;
+      try {
+        if (!(await input.canRead())) throw new Unsupported('container');
+        const vTrack = await input.getPrimaryVideoTrack();
+        if (!vTrack || !(await vTrack.canDecode())) throw new Unsupported('video codec');
+        const aTrack = await input.getPrimaryAudioTrack();
+
+        // Output size and bitrate (falls back to 1080p if the phone can't encode the original size)
+        const srcW = await vTrack.getDisplayWidth(), srcH = await vTrack.getDisplayHeight();
+        let size = null;
+        for (const max of [Infinity, 1920, 1280]) {
+          const k = Math.min(1, max / Math.max(srcW, srcH));
+          const w = Math.max(2, Math.round(srcW * k / 2) * 2), h = Math.max(2, Math.round(srcH * k / 2) * 2);
+          const bitrate = Math.max(w, h) > 1920 ? 40e6 : 16e6;
+          if (await MB.canEncodeVideo('avc', { width: w, height: h, bitrate })) { size = { w, h, bitrate }; break; }
+        }
+        if (!size) throw new Unsupported('H.264 encoder');
+
+        // Snap every cut to a real frame boundary, so no sliver of a neighbouring frame gets in
+        const packets = new MB.EncodedPacketSink(vTrack);
+        const videoEnd = await vTrack.computeDuration();
+        const snap = async (t) => {
+          if (t >= videoEnd - 0.002) return videoEnd;
+          const p = await packets.getPacket(t + 0.002, { metadataOnly: true });
+          return p ? p.timestamp : await vTrack.getFirstTimestamp();
+        };
+        const segs = [];
+        let total = 0;
+        for (const k of keeps) {
+          const start = await snap(k.start), end = await snap(k.end);
+          if (end - start < 0.001) continue;
+          segs.push({ start, end, out: total });
+          total += end - start;
+        }
+        if (!segs.length) throw new Error('Those segments are shorter than one frame');
+
+        // Audio: re-encode for sample-accurate cuts. If the browser can't, copy the AAC packets as they are.
+        let audio = null;
+        if (aTrack) {
+          let first = null;
+          if (window.AudioEncoder && await aTrack.canDecode()) {
+            for await (const s of new MB.AudioSampleSink(aTrack).samples()) { first = s; break; }
+          }
+          if (first) {
+            const fmt = { numberOfChannels: first.numberOfChannels, sampleRate: first.sampleRate };
+            first.close();
+            const opts = { ...fmt, bitrate: 192000 };
+            if (await MB.canEncodeAudio('aac', opts)) audio = { ...fmt, codec: 'aac' };
+            else if ((await aTrack.getCodec()) !== 'aac' && await MB.canEncodeAudio('opus', opts)) audio = { ...fmt, codec: 'opus' };
+          }
+          if (!audio && (await aTrack.getCodec()) === 'aac') audio = { copy: true, codec: 'aac' };
+          if (!audio && !confirm('This browser cannot export the audio in this video. Export without sound?')) {
+            job.cancelled = true;
+            return null;
+          }
+        }
+
+        const frame = document.createElement('canvas');
+        frame.width = size.w; frame.height = size.h;
+        const ctx = frame.getContext('2d', { alpha: false });
+        if (look !== 'NONE') { lookCanvas.width = size.w; lookCanvas.height = size.h; }
+
+        output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
+        const vSource = new MB.CanvasSource(look === 'NONE' ? frame : lookCanvas,
+          { codec: 'avc', bitrate: size.bitrate, keyFrameInterval: 2 });
+        output.addVideoTrack(vSource);
+        let aSource = null;
+        if (audio) {
+          aSource = audio.copy ? new MB.EncodedAudioPacketSource('aac')
+                               : new MB.AudioSampleSource({ codec: audio.codec, bitrate: 192000 });
+          output.addAudioTrack(aSource);
+        }
+        await output.start();
+
+        const check = () => { if (job.cancelled) throw new Error('cancelled'); };
+
+        const doVideo = async () => {
+          const sink = new MB.VideoSampleSink(vTrack);
+          for (const seg of segs) {
+            for await (const s of sink.samples(seg.start, seg.end)) {
+              try {
+                check();
+                const from = Math.max(s.timestamp, seg.start);
+                const to = Math.min(s.timestamp + s.duration, seg.end);
+                if (to <= from) continue;
+                s.draw(ctx, 0, 0, size.w, size.h);
+                const t = seg.out + from - seg.start;
+                if (look !== 'NONE') renderLook(frame, t * 1000);
+                await vSource.add(t, to - from);
+                job.onProgress((t + to - from) / total);
+              } finally { s.close(); }
+            }
+          }
+          vSource.close();
+        };
+
+        const copyAudio = async () => {
+          const sink = new MB.EncodedPacketSink(aTrack);
+          const meta = { decoderConfig: await aTrack.getDecoderConfig() };
+          let cursor = 0;
+          for (const seg of segs) {
+            const startPacket = (await sink.getPacket(seg.start)) || (await sink.getFirstPacket());
+            if (!startPacket) continue;
+            for await (const p of sink.packets(startPacket)) {
+              check();
+              const mid = p.timestamp + p.duration / 2;
+              if (mid < seg.start) continue;
+              if (mid >= seg.end) break;
+              const t = Math.max(cursor, seg.out + p.timestamp - seg.start);
+              await aSource.add(p.clone({ timestamp: t }), meta);
+              cursor = t + p.duration;
+            }
+          }
+          aSource.close();
+        };
+
+        const encodeAudio = async () => {
+          const sr = audio.sampleRate, ch = audio.numberOfChannels;
+          const fade = Math.round(sr * 0.004); // 4 ms fade at each cut, so joins don't click
+          const sink = new MB.AudioSampleSink(aTrack);
+          let written = 0; // output frames so far: the audio clock
+          const push = async (planes, n) => {
+            const sample = new MB.AudioSample({ data: planes, format: 'f32-planar', numberOfChannels: ch,
+              sampleRate: sr, timestamp: written / sr });
+            written += n;
+            await aSource.add(sample);
+            sample.close();
+          };
+          const silenceTo = async (target) => {
+            while (written < target) {
+              const n = Math.min(target - written, sr);
+              await push(new Float32Array(n * ch), n);
+            }
+          };
+          for (const seg of segs) {
+            const outA = Math.round(seg.out * sr), outB = Math.round((seg.out + seg.end - seg.start) * sr);
+            for await (const s of sink.samples(seg.start, seg.end)) {
+              try {
+                check();
+                const at = outA + Math.round((s.timestamp - seg.start) * sr); // where this block lands
+                await silenceTo(Math.min(outB, at - 2 > written ? at : written));
+                const skip = Math.max(0, written - at);
+                const n = Math.min(s.numberOfFrames - skip, outB - written);
+                if (n <= 0) continue;
+                const data = new Float32Array(n * ch);
+                for (let c = 0; c < ch; c++) {
+                  const plane = data.subarray(c * n, (c + 1) * n);
+                  s.copyTo(plane, { planeIndex: c, format: 'f32-planar', frameOffset: skip, frameCount: n });
+                  for (let i = 0; i < n; i++) {
+                    const edge = Math.min(written + i - outA, outB - 1 - written - i);
+                    if (edge < fade) plane[i] *= edge / fade;
+                  }
+                }
+                await push(data, n);
+              } finally { s.close(); }
+            }
+            await silenceTo(outB);
+          }
+          aSource.close();
+        };
+
+        await Promise.all([doVideo(), !audio ? null : audio.copy ? copyAudio() : encodeAudio()]);
+        check();
+        await output.finalize();
+        const blob = new Blob([output.target.buffer], { type: 'video/mp4' });
+        output = null;
+        return blob;
+      } finally {
+        if (output) { try { await output.cancel(); } catch (e) {} }
+        input.dispose();
+      }
+    }
+
+    const btnExportWeb = document.getElementById('btnExportWeb');
+    let job = null;
+    btnExportWeb.addEventListener('click', async () => {
+      if (exporting) {
+        if (job && !job.realtime && confirm('Cancel the export?')) job.cancelled = true;
+        return;
+      }
+      const keeps = computeKeepSegments();
+      if (!sourceFile || !keeps.length) return alert('No segments to export');
+
+      // Ask for a file name up front (cancel = abort export)
+      const entered = prompt('File name for export:', 'cutflow_export');
+      if (entered === null) return;
+      const base = (entered.trim().replace(/\.(mp4|webm)$/i, '').replace(/[\\/:*?"<>|]+/g, '_')) || 'cutflow_export';
+
+      player.pause();
+      const label = btnExportWeb.textContent;
+      job = { cancelled: false, onProgress: p => { btnExportWeb.textContent = `${Math.min(99, Math.floor(p * 100))}% (TAP TO CANCEL)`; } };
+      exporting = true;
+      fileInput.disabled = true;
+      btnExportWeb.textContent = 'PREPARING...';
+      let lock = null;
+      try { lock = await navigator.wakeLock.request('screen'); } catch (e) {} // keep the phone awake
+      try {
+        const blob = await exportFast(sourceFile, keeps, currentLook, job);
+        if (blob) saveBlob(blob, `${base}.mp4`);
+      } catch (err) {
+        if (job.cancelled) { /* user asked for it */ }
+        else if (err instanceof Unsupported) {
+          console.warn('Frame-accurate export unavailable:', err.message);
+          job.realtime = true;
+          exporting = false; // the live preview must keep drawing: it is what gets recorded
+          sizeLookCanvas();
+          btnExportWeb.disabled = true;
+          btnExportWeb.textContent = 'RECORDING...';
+          try { await exportRealtime(keeps, base); } catch (e) { alert(e.message); }
+          btnExportWeb.disabled = false;
+        } else {
+          console.error(err);
+          alert('Export failed: ' + err.message);
+        }
+      } finally {
+        if (lock) lock.release().catch(() => {});
         exporting = false;
+        job = null;
+        fileInput.disabled = false;
+        btnExportWeb.textContent = label;
+        togglePlay.textContent = '\u25B6 PLAY';
+        sizeLookCanvas();
       }
     });
 
