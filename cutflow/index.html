@@ -672,8 +672,14 @@
       const sorted = [...intervals].sort((a, b) => a.start - b.start);
 
       if (mode === 'PRESERVE') {
-        // Direct union of preserved intervals
-        return sorted;
+        // Union of preserved intervals (overlaps merged so nothing repeats)
+        const merged = [];
+        for (const iv of sorted) {
+          const last = merged[merged.length - 1];
+          if (last && iv.start <= last.end) last.end = Math.max(last.end, iv.end);
+          else merged.push({ start: iv.start, end: iv.end });
+        }
+        return merged;
       } else {
         // Inverse of cut intervals
         const keeps = [];
@@ -727,9 +733,42 @@
     }
 
     // High-Bitrate In-Browser Export (16 Mbps Target)
+    // Clean cuts: wait for the real seek, pause the recorder while seeking,
+    // and end each segment on the actual playback clock (not a setTimeout guess).
+    function seekTo(t) {
+      return new Promise(resolve => {
+        const done = () => { player.removeEventListener('seeked', done); resolve(); };
+        player.addEventListener('seeked', done);
+        player.currentTime = t;
+      });
+    }
+
+    function playUntil(end) {
+      return new Promise(resolve => {
+        const finish = () => { player.removeEventListener('ended', finish); player.pause(); resolve(); };
+        player.addEventListener('ended', finish);
+        const tick = () => {
+          if (player.paused || player.ended || player.currentTime >= end - 0.02) return finish();
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+
+    let exporting = false;
     document.getElementById('btnExportWeb').addEventListener('click', async () => {
+      if (exporting) return;
       const keeps = computeKeepSegments();
       if (!keeps.length) return alert('No segments to export');
+
+      const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1') ? 'video/mp4' : 'video/webm';
+      const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+
+      // Ask for a file name up front (cancel = abort export)
+      const entered = prompt('File name for export:', 'cutflow_export');
+      if (entered === null) return;
+      const base = (entered.trim().replace(/\.(mp4|webm)$/i, '').replace(/[\\/:*?"<>|]+/g, '_')) || 'cutflow_export';
+      const fileName = `${base}.${ext}`;
 
       let stream = player.captureStream ? player.captureStream() : player.mozCaptureStream();
       if (currentLook !== 'NONE') {
@@ -737,8 +776,7 @@
         const graded = lookCanvas.captureStream(30);
         stream = new MediaStream([...graded.getVideoTracks(), ...stream.getAudioTracks()]);
       }
-      const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1') ? 'video/mp4' : 'video/webm';
-      
+
       const recorder = new MediaRecorder(stream, {
         mimeType: mime,
         videoBitsPerSecond: 16000000, // 16 Mbps high-fidelity
@@ -746,25 +784,37 @@
       });
 
       const chunks = [];
-      recorder.ondataavailable = e => chunks.push(e.data);
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: mime });
-        const url = URL.createObjectURL(blob);
+        const url = URL.createObjectURL(new Blob(chunks, { type: mime }));
         const a = document.createElement('a');
         a.href = url;
-        a.download = `cutflow_export.${mime.includes('mp4') ? 'mp4' : 'webm'}`;
+        a.download = fileName;
+        document.body.appendChild(a);
         a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
       };
 
+      exporting = true;
+      player.pause();
       recorder.start();
-      for (const seg of keeps) {
-        player.currentTime = seg.start;
-        await player.play();
-        const durationMs = (seg.end - seg.start) * 1000;
-        await new Promise(r => setTimeout(r, durationMs));
-        player.pause();
+      recorder.pause();
+      try {
+        for (const seg of keeps) {
+          await seekTo(seg.start);          // land exactly on the cut point first
+          await player.play();
+          await new Promise(r => setTimeout(r, 60)); // let the first frame render
+          recorder.resume();                // record only while the segment plays
+          await playUntil(seg.end);
+          recorder.pause();                 // nothing recorded during the next seek
+        }
+      } finally {
+        recorder.resume();
+        recorder.stop();
+        togglePlay.textContent = '\u25B6 PLAY';
+        exporting = false;
       }
-      recorder.stop();
     });
 
     // Lossless FFmpeg Command Generator
