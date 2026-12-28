@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v2
+      with:
+        fetch-depth: 0 # full history, needed to count CutFlow versions
     - name: Set up Python 3.13
       uses: actions/setup-python@v4
       with:
@@ -21,6 +23,12 @@ jobs:
     - name: Build the prod site
       run: |
         make publish
+    - name: Stamp CutFlow version
+      run: |
+        # version = number of commits that touched CutFlow
+        V=$(git rev-list --count HEAD -- content/raw/cutflow)
+        sed -i "s/CUTFLOW dev</CUTFLOW v$V</" output/cutflow/index.html
+        grep -o 'CUTFLOW v[0-9]*' output/cutflow/index.html
     - name: Add nojekyll
       run: |
         touch ./output/.nojekyll

@@ -362,6 +362,14 @@
       text-align: center;
     }
 
+    .version {
+      padding: 0 16px 12px;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-align: center;
+      color: var(--muted);
+    }
+
     .exp-btn.primary {
       background: #ffffff;
       color: #000000;
@@ -442,6 +450,9 @@
   <div class="export-bar" id="savedBar" style="display: none; padding-top: 0;">
     <button class="exp-btn" id="btnSaveAgain"></button>
   </div>
+
+  <!-- "dev" is replaced with the version number by the deploy workflow -->
+  <footer class="version">CUTFLOW dev</footer>
 
   <script>
     const player = document.getElementById('player');
