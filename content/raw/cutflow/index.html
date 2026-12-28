@@ -671,33 +671,37 @@
       render();
     }
 
-    // Keep Interval Calculation
+    // Keep Interval Calculation. Every mark keeps its own type; the mode buttons only set the next one.
+    // Kept = the PRESERVE marks (or the whole video if there are none) minus the CUT marks.
     function computeKeepSegments() {
       const dur = player.duration || 0;
       if (dur === 0) return [];
-      
-      const sorted = [...intervals].sort((a, b) => a.start - b.start);
 
-      if (mode === 'PRESERVE') {
-        // Union of preserved intervals (overlaps merged so nothing repeats)
+      // Sorted, with overlaps merged so nothing repeats
+      const union = (type) => {
         const merged = [];
+        const sorted = intervals.filter(iv => iv.type === type).sort((a, b) => a.start - b.start);
         for (const iv of sorted) {
           const last = merged[merged.length - 1];
           if (last && iv.start <= last.end) last.end = Math.max(last.end, iv.end);
           else merged.push({ start: iv.start, end: iv.end });
         }
         return merged;
-      } else {
-        // Inverse of cut intervals
-        const keeps = [];
-        let cursor = 0;
-        for (const cut of sorted) {
+      };
+
+      const preserved = union('PRESERVE');
+      const cuts = union('CUT');
+      const keeps = [];
+      for (const seg of preserved.length ? preserved : [{ start: 0, end: dur }]) {
+        let cursor = seg.start;
+        for (const cut of cuts) {
+          if (cut.end <= cursor || cut.start >= seg.end) continue;
           if (cut.start > cursor) keeps.push({ start: cursor, end: cut.start });
-          cursor = Math.max(cursor, cut.end);
+          cursor = cut.end;
         }
-        if (cursor < dur) keeps.push({ start: cursor, end: dur });
-        return keeps;
+        if (cursor < seg.end) keeps.push({ start: cursor, end: seg.end });
       }
+      return keeps;
     }
 
     function render() {
