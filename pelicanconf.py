@@ -75,6 +75,9 @@ EXTRA_PATH_METADATA = {
     },
     'raw/cutflow/index.html': {
         'path': 'cutflow/index.html'
+    },
+    'raw/cutflow/mediabunny.min.js': {
+        'path': 'cutflow/mediabunny.min.js'
     }
 }
 
