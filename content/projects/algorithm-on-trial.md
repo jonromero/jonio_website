@@ -35,13 +35,13 @@ Nobody paid us for the software. Not even for the servers.
 
 December 7, 2020. Two members of parliament bring EVA to the floor.
 
-This is the title of one of the questions:
+Kriton Arsenis, a member of parliament, titled his question like this:
 
 ![The title of the question in the minutes](/images/eva-parliament-criminally-sloppy.png)
 
 > CRIMINALLY SLOPPY, the algorithm for coronavirus checks at the entry points.
 
-Then it got warmer.
+Then he got warmer.
 
 ![An experiment that didn't succeed](/images/eva-parliament-experiment.png)
 
@@ -56,6 +56,14 @@ And the other one:
 The minister defended us by calling them "modern Luddites".
 
 ![Modern Luddites](/images/eva-parliament-luddites.png)
+
+And what was Arsenis's example of how to do it right? CUBA.
+
+![Cuba as the example, where everyone gets tested](/images/eva-parliament-cuba.png)
+
+> Let's see how Cuba handles its own waves of visitors. [...] Everyone gets tested.
+
+Test everyone who lands. Beautiful. We didn't have enough tests. **THAT WAS THE PROBLEM.**
 
 They argued about who approved it. They argued about who we knew. It goes on for pages.
 
@@ -73,27 +81,43 @@ That is what "publish first" means in a pandemic. It sounds responsible. It mean
 
 "An experiment that didn't succeed."
 
-In peak season, EVA found **1.85 times** as many infected travelers as random testing would have. Same number of tests.
+In peak season, EVA found **1.85 times** as many infected travelers as random testing would have. At peak travel, up to **4 times**. Same number of tests.
 
 And yes, we sorted travelers by country, age and gender. Go ahead, be offended. Random testing would have treated everyone the same and missed almost HALF of the infected people we caught.
 
-Do you know what else didn't work? The public numbers that most of Europe used to set its border rules. We checked. For spotting infected travelers, they were close to flipping a coin. Where was the question in Parliament about THAT?
+Do you know what else didn't work? The public numbers that most of Europe used to set its border rules. We checked. For telling a risky country from a safe one, they were essentially no better than random. Where was the question in Parliament about THAT?
 
 Was opening the country the right decision? The paper doesn't say. Thousands of people died in Greece that winter, and an algorithm doesn't open borders. Politicians do. Ask them.
 
 We were asked to find infected people with very few tests. We did.
 
-## Why I'm telling you now
+Points for being contrarian. No points for solving the problem.
 
-Because every government on the planet is about to have this same fight. California, where I live, is having it right now.
+## California is next
+
+Every government on the planet is about to have this same fight. California, where I live, is having it right now.
+
+On January 4, Xavier Becerra becomes governor. A.I bills are already waiting in Sacramento. The state that invents this technology is about to decide what it's allowed to do.
+
+And I've seen this movie:
+
+1. Nobody in the room can tell if the system works
+2. So they argue about who knows who
+3. The good systems die. The bad ones get a contract
 
 The people voting on A.I will have to judge systems they can't evaluate. That isn't stupidity. It's not their job.
 
-But when nobody in the room can tell a good system from a bad one, they argue about who your friends are. The good systems die. The bad ones get a contract.
+It is very easy to be against something. So here is what I'm FOR:
 
-So put someone in the room who has built one of these things. Next to the doctors, the lawyers and the people who will have to live with it.
+1. **Put people who have BUILT these systems in the room.** Next to the doctors, the lawyers and the people who will have to live with it.
+2. **Test the A.I while it runs, with real numbers.** And have a way back. The minister told Parliament that if EVA ever did worse than random testing, Greece could switch back within a day.
+3. **Publish the results.** Even the ugly ones.
 
-And then ask one question, every single time:
+Everybody is asking how to stop bad A.I. Good. Keep asking.
+
+But who is asking how A.I can save someone in Fresno, in Oakland, in East LA?
+
+So for every system, every single time:
 
 > Did it work? Show me.
 
