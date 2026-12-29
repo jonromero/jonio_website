@@ -5,7 +5,7 @@ Slug: algorithm-on-trial
 Image: eva-parliament-half-the-country.png
 Tags: ai, projects, eva, government
 
-I found my name in the minutes of the Greek Parliament.
+I was surprised when all of a sudden I found my name in the minutes of the Greek Parliament.
 
 Not for an award. A politician was reading my own words out loud, to prove that we should NEVER have built what we built.
 
@@ -23,13 +23,15 @@ So who do you test?
 
 My friend Kimon asked me to join a Zoom for a "huge secret project". It was 7am in Los Angeles. I was half awake, wearing my "A.I pays my bills" t-shirt. The Prime Minister of Greece was on the call. ([Here is the full story](/how-i-spent-my-summer-helping-to-save-a-whole-country), written that same year.)
 
-Four of us built it. Kimon Drakopoulos, Hamsa Bastani, Vishal Gupta and me. We called it EVA.
+A contract was signed between Wharton, USC, the Greek Government and ... me.
+
+And four of us were tasked to build it. Kimon Drakopoulos, Hamsa Bastani, Vishal Gupta and me. We called it EVA.
 
 Every night, right after midnight, EVA decided where the next day's tests would go. Forty points of entry. Airports, ports, land borders. It learned from every result and got better.
 
-It also warned Greece about risky countries. Ten of them ended up with stricter rules. (People made that call, not the machine. But still. Imagine being the one giving the advice.)
+It also warned Greece about risky countries making Greece the **first country in the world** to run its border testing with this kind of A.I. 
 
-Nobody paid us for the software. Not even for the servers.
+We didn't get any money because we didn't want to lose time - a first for a government job. 
 
 ## Then came the thank you
 
@@ -53,11 +55,7 @@ And the other one:
 
 > It is a tool that has no publication anywhere.
 
-The minister defended us by calling them "modern Luddites".
-
-![Modern Luddites](/images/eva-parliament-luddites.png)
-
-And what was Arsenis's example of how to do it right? CUBA.
+And what was Arsenis's example of how to do it right? **CUBA**.
 
 ![Cuba as the example, where everyone gets tested](/images/eva-parliament-cuba.png)
 
@@ -65,33 +63,25 @@ And what was Arsenis's example of how to do it right? CUBA.
 
 Test everyone who lands. Beautiful. We didn't have enough tests. **THAT WAS THE PROBLEM.**
 
-They argued about who approved it. They argued about who we knew. It goes on for pages.
+That's the problem with people that don't care about solving the problem and only care about saying something. And in a pandemic, that costs lives.
 
-And nobody in that room could answer the only question that matters: **DID IT WORK?**
+## Did it work?
 
-## The receipts
+I don't know. Oh wait, I actually do!
 
-"No publication anywhere."
+We got a publication in [Nature](https://www.nature.com/articles/s41586-021-04014-z). Then EVA won the **Wagner Prize**, a top international award for math that solves real problems. 
 
-Here it is: [Nature](https://www.nature.com/articles/s41586-021-04014-z). You might have heard of it.
+AND then the **Pierskalla Award**. And then some other awards which I don't know but I have the award somewhere in my house. 
 
-It came out in September 2021. The tourists came in July 2020. So if we had waited for the paper, EVA would have been ready **a year after the summer it was built for**.
-
-That is what "publish first" means in a pandemic. It sounds responsible. It means doing nothing, with better manners.
+Not bad for "criminally sloppy". 
 
 "An experiment that didn't succeed."
 
-In peak season, EVA found **1.85 times** as many infected travelers as random testing would have. At peak travel, up to **4 times**. Same number of tests.
+In peak season, EVA found almost **2x** as many infected travelers as random testing would have. At peak travel, up to **4 times**. 
 
-And yes, we sorted travelers by country, age and gender. Go ahead, be offended. Random testing would have treated everyone the same and missed almost HALF of the infected people we caught.
+Do you know what didn't work? The public numbers that most of Europe used to set its border rules. Where was the question in Parliament about THAT?
 
-Do you know what else didn't work? The public numbers that most of Europe used to set its border rules. We checked. For telling a risky country from a safe one, they were essentially no better than random. Where was the question in Parliament about THAT?
-
-Was opening the country the right decision? The paper doesn't say. Thousands of people died in Greece that winter, and an algorithm doesn't open borders. Politicians do. Ask them.
-
-We were asked to find infected people with very few tests. We did.
-
-Points for being contrarian. No points for solving the problem.
+I give them points for being contrarian. No points for solving the problem.
 
 ## California is next
 
@@ -121,6 +111,8 @@ So for every system, every single time:
 
 > Did it work? Show me.
 
-PS: I'm an angel investor and I own a piece of Anthropic, an A.I company. So yes, I have skin in this game.
+PS: I have 80+ angel investments and one of them is in Anthropic, an A.I company. So yes, I have skin in this game.
 
 PS2: Read it yourself: [the Parliament minutes, in Greek](https://www.hellenicparliament.gr/UserFiles/a08fc2dd-61a9-4a83-b09a-09f4c564609d/es20201207.pdf), pages 3765 to 3770. Quotes translated from Greek.
+
+Video incoming soon.
