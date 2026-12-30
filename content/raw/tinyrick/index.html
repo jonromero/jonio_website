@@ -184,6 +184,57 @@
     </div>
   </section>
 
+  <!-- Skills -->
+  <section id="skills" class="border-t border-neutral-200 dark:border-neutral-800 px-6 py-14 md:px-16 md:py-20">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-4 max-w-3xl">Want a new skill? Just ask for it.</h2>
+      <p class="text-base md:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-2xl mb-10 md:mb-14">A skill is something Rick knows how to do, like sending an email or turning off the lights. It&rsquo;s one small Python file. Rick writes it once, and then uses it instead of figuring it out from scratch every time.</p>
+      <div class="grid gap-10 lg:grid-cols-5 lg:gap-12">
+        <div class="lg:col-span-2 min-w-0 space-y-8">
+          <div>
+            <h3 class="font-bold text-lg mb-2">You say</h3>
+            <p class="rounded-2xl bg-emerald-50 dark:bg-emerald-950 p-5 text-lg font-semibold leading-relaxed">&ldquo;Create a skill that turns my living room lights on and off with Home Assistant.&rdquo;</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg mb-2">You fill in your key</h3>
+            <p class="text-neutral-600 dark:text-neutral-400 leading-relaxed">Restart Rick and the skill shows up in the dashboard by itself, with a box for your token and your light.</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg mb-2">You use it</h3>
+            <p class="text-neutral-600 dark:text-neutral-400 leading-relaxed">Push the button and say &ldquo;Lights off.&rdquo; Your scripts can use it too, with one command and zero tokens:</p>
+            <pre class="mt-3 rounded-xl bg-neutral-900 text-neutral-100 p-4 text-[13px] leading-relaxed overflow-x-auto" tabindex="0"><code>curl localhost:8123/api/skills/lights/send \
+  -H "Content-Type: application/json" \
+  -d '{"text": "off"}'</code></pre>
+          </div>
+        </div>
+        <div class="lg:col-span-3 min-w-0">
+          <h3 class="font-bold text-lg mb-2">Rick writes</h3>
+          <pre class="rounded-2xl bg-neutral-900 text-neutral-100 p-5 text-[13px] lg:text-xs xl:text-[13px] leading-relaxed overflow-x-auto" tabindex="0"><code>from skills._util import http_json
+
+HA = "http://homeassistant.local:8123/api/services/light"
+
+def send(settings, text):
+    action = "turn_off" if "off" in text.lower() else "turn_on"
+    http_json("POST", f"{HA}/{action}",
+              headers={"Authorization": f"Bearer {settings['token']}"},
+              payload={"entity_id": settings["light"]})
+
+SKILL = {
+    "id": "lights",
+    "name": "Lights",
+    "description": "Turn the living room lights on or off. Send 'on' or 'off'.",
+    "fields": [
+        {"key": "token", "label": "Home Assistant token", "type": "password"},
+        {"key": "light", "label": "Light id", "type": "text"},
+    ],
+    "send": send,
+}</code></pre>
+          <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-3">That&rsquo;s the whole skill: <code>skills/lights/__init__.py</code></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Footer -->
   <footer class="border-t border-neutral-200 dark:border-neutral-800 px-8 py-10 md:px-16 text-sm text-neutral-600 dark:text-neutral-400"><nav aria-label="Tiny Rick pages"><p class="font-bold mb-3">How it compares</p><ul class="flex flex-col md:flex-row md:flex-wrap gap-x-8 gap-y-3 mb-8"><li><a href="/tinyrick/compare" class="underline hover:text-emerald-600">Tiny Rick vs Muse, Claude Duet, dots, Instinct</a></li><li><a href="/tinyrick/harnesses" class="underline hover:text-emerald-600">Tiny Rick vs Hermes, OpenClaw and friends</a></li><li><a href="/tinyrick/omarchy" class="underline hover:text-emerald-600">Tiny Rick and Omarchy</a></li><li><a href="/tinyrick/kids" class="underline hover:text-emerald-600">The kid version</a></li></ul></nav><p>Tiny Rick is a project by <a href="https://jon.io" class="underline hover:text-emerald-600">Jon V</a>.</p></footer>
 
